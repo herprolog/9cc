@@ -235,13 +235,25 @@ Node *mul() {
   }
 }
 
-// unary = ("+" | "-")? unary
+// unary = ("+" | "-" | "&" | "*") unary
 //       | primary
 Node *unary() {
   if (consume("+"))
     return unary();
   if (consume("-"))
     return new_node(ND_SUB, new_num(0), unary());
+  if(consume("&")){ // step16 pointer
+    Node *node=calloc(1,sizeof(Node));
+    node->kind=ND_ADDR;
+    node->lhs=unary();
+    return node;
+  }
+  if(consume("*")){ // step16 pointer
+    Node *node=calloc(1,sizeof(Node));
+    node->kind=ND_DERFF;
+    node->lhs=unary();
+    return node;
+  }
   return primary();
 }
 
