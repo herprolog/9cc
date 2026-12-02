@@ -3,6 +3,12 @@
 static int labelseq=0;
 
 void gen_lval(Node *node){
+  if(node->kind==ND_DERFF){ // step16 pointer
+    gen(node->lhs);
+    printf("  pop rax\n");
+    printf("  push rax\n");
+    return;
+  }
   if(node->kind!=ND_LVAR)
     error("left assignment is not a variable");
 
@@ -31,11 +37,11 @@ void gen_function(Function *fn){
 }
   
 void gen(Node *node) {
-  if(node->kind==ND_ADDR){
+  if(node->kind==ND_ADDR){ // step16 pointer
     gen_lval(node->lhs);
     return;
   }
-  if(node->kind==ND_DERFF){
+  if(node->kind==ND_DERFF){ // step16 pointer
     gen(node->lhs);
     printf("  pop rax\n");
     printf("  mov rax,[rax]\n");
