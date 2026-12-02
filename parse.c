@@ -34,6 +34,8 @@ LVar *find_lvar(Token *tok){
 }
 
 LVar *new_lvar(Token *tok){
+  if(find_lvar(tok))
+    error_at(tok->str,"duplicate variable");
   LVar *lvar=calloc(1,sizeof(LVar));
   lvar->next=locals;
   lvar->name=tok->str;
@@ -86,6 +88,15 @@ Node *stmt() {
       node->stmts[node->stmts_len++]=stmt();
     }
     return node;
+  }
+  if(consume_token(TK_INT)){ // step17 int
+    Token *tok=consume_ident();
+    if(!tok)
+      error_at(token->str,"expected a variable name");
+    new_lvar(tok);
+    if(!consume(";"))
+      error_at(token->str,"You need ';'");
+    return new_num(0);
   }
   if(consume_token(TK_IF)){
     node=calloc(1,sizeof(Node));
@@ -143,6 +154,8 @@ void program(){
   Function head={0};
   Function *cur=&head;
   while(!at_eof()){
+    if(!consume_token(TK_INT))
+      error_at(token->str,"expected 'int'");
     Function *fn=calloc(1,sizeof(Function));
     Token *name=consume_ident();
     if(!name)
@@ -153,6 +166,8 @@ void program(){
     expect("(");
     if(!consume(")")){
       do{
+        if(!consume_token(TK_INT))
+          error_at(token->str,"expected 'int'");
         Token *param=consume_ident();
         if(!param)
           error_at(token->str,"expected a parameter name");
@@ -288,7 +303,7 @@ Node *primary() {
   node->kind=ND_LVAR;
   LVar *lvar=find_lvar(tok);
   if(!lvar)
-    lvar=new_lvar(tok);
+    error_at(tok->str,"undefined variable");
   node->offset=lvar->offset;
   return node;
 }
