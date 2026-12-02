@@ -28,4 +28,18 @@ assert 3 'int main(){int x;x=3;return *&x;}'
 assert 7 'int main(){int x;int y;x=3;y=&x;*y=7;return x;}'
 assert 5 'int main(){int x;int y;int z;x=5;y=&x;z=&y;return **z;}'
 
+assert_error() {
+  input="$1"
+
+  if ./9cc "$input" > /dev/null 2>&1; then
+    echo "$input => error expected, but succeeded"
+    exit 1
+  else
+    echo "$input => error"
+  fi
+}
+
+assert_error 'int main(){return x;}'
+assert_error 'int main(){x=1;return 0;}'
+
 echo OK
