@@ -137,6 +137,10 @@ Token *tokenize(){
       create_cur(TK_FOR,&cur,&p,3);
       continue;
     }
+    if(judge_ident(p,"int",3)){ // step17 int
+      create_cur(TK_INT,&cur,&p,3);
+      continue;
+    }
     if(isalpha(*p)){
       char *start=p;
       do{
