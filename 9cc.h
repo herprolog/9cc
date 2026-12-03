@@ -16,6 +16,7 @@ typedef enum{
   TK_WHILE, //while
   TK_FOR, //for
   TK_INT, // int
+  TK_CHAR, // char
   TK_SIZEOF, // sizeof
 }TokenKind;
 
@@ -53,7 +54,7 @@ typedef enum {
 } NodeKind;
 
 typedef struct Type Type;
-typedef enum{TY_INT,TY_PTR,TY_ARRAY}TypeKind;
+typedef enum{TY_INT,TY_CHAR,TY_PTR,TY_ARRAY}TypeKind;
 
 struct Type{
   TypeKind kind;
@@ -102,6 +103,7 @@ struct Function{
   Node *body;
   int param_cnt;
   int *param_offsets;
+  Type **param_types;
   int stack_size;
   Type *ty;
 };
