@@ -96,5 +96,8 @@ assert 3 'int main(){char *p;char x;x=3;p=&x;return *p;}'
 assert 5 'char x;int main(){x=5;return x;}'
 assert 7 'int get(char x){return x;}int main(){return get(7);}'
 assert 9 'int main(){char a[2][2];a[1][1]=9;return a[1][1];}'
+assert 3 'int main(){char a[3];return sizeof(a);}'
+assert 5 'int main(){char a[3];char *p;p=a;*(p+1)=5;return a[1];}'
+assert 6 'char a[2];int main(){a[1]=6;return a[1];}'
 
 echo OK
