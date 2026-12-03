@@ -28,6 +28,7 @@ assert 3 'int main(){int x;x=3;return *&x;}'
 assert 7 'int main(){int x;int *y;x=3;y=&x;*y=7;return x;}'
 assert 5 'int main(){int x;int *y;int **z;x=5;y=&x;z=&y;return **z;}'
 assert 4 'int get(int *p){return *p;}int main(){int x;x=4;return get(&x);}'
+assert 6 'int *addr(int *p){return p;}int main(){int x;x=6;return *addr(&x);}'
 
 assert_error() {
   input="$1"
