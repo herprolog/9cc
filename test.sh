@@ -30,6 +30,25 @@ assert 5 'int main(){int x;int *y;int **z;x=5;y=&x;z=&y;return **z;}'
 assert 4 'int get(int *p){return *p;}int main(){int x;x=4;return get(&x);}'
 assert 6 'int *addr(int *p){return p;}int main(){int x;x=6;return *addr(&x);}'
 
+cat > tmp.c <<'EOF'
+#include <stdlib.h>
+void alloc4(int **p,int a,int b,int c,int d){
+  *p=malloc(sizeof(int)*4);
+  (*p)[0]=a;(*p)[1]=b;(*p)[2]=c;(*p)[3]=d;
+}
+EOF
+./9cc 'int main(){int *p;alloc4(&p,1,2,4,8);int *q;q=p+2;return *q;}' > tmp.s
+cc -o tmp tmp.s tmp.c
+./tmp
+actual="$?"
+if [ "$actual" = 4 ]; then echo "pointer addition => $actual"; else echo "pointer addition => 4 expected, but got $actual"; exit 1; fi
+./9cc 'int main(){int *p;alloc4(&p,1,2,4,8);int *q;q=p+3-1;return *q;}' > tmp.s
+cc -o tmp tmp.s tmp.c
+./tmp
+actual="$?"
+if [ "$actual" = 4 ]; then echo "pointer addition and subtraction => $actual"; else echo "pointer addition and subtraction => 4 expected, but got $actual"; exit 1; fi
+rm -f tmp.c
+
 assert_error() {
   input="$1"
 
