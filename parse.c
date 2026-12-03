@@ -1,5 +1,7 @@
 #include "9cc.h"
 
+Type int_ty={TY_INT,NULL};
+
 Node *new_node(NodeKind kind, Node *lhs, Node *rhs) {
   Node *node = calloc(1, sizeof(Node));
   node->kind = kind;
@@ -12,6 +14,7 @@ Node *new_num(int val){
   Node *node=calloc(1,sizeof(Node));
   node->kind=ND_NUM;
   node->val=val;
+  node->ty=&int_ty;
   return node;
 }
 
@@ -22,6 +25,7 @@ struct LVar{
   char *name;
   int len;
   int offset;
+  Type *ty;
 };
 
 LVar *locals;
@@ -33,13 +37,30 @@ LVar *find_lvar(Token *tok){
   return NULL;
 }
 
-LVar *new_lvar(Token *tok){
+Type *pointer_to(Type *base){
+  Type *ty=calloc(1,sizeof(Type));
+  ty->kind=TY_PTR;
+  ty->ptr_to=base;
+  return ty;
+}
+
+Type *read_type(){
+  if(!consume_token(TK_INT))
+    error_at(token->str,"expected 'int'");
+  Type *ty=&int_ty;
+  while(consume("*"))
+    ty=pointer_to(ty);
+  return ty;
+}
+
+LVar *new_lvar(Token *tok,Type *ty){
   if(find_lvar(tok))
     error_at(tok->str,"duplicate variable");
   LVar *lvar=calloc(1,sizeof(LVar));
   lvar->next=locals;
   lvar->name=tok->str;
   lvar->len=tok->len;
+  lvar->ty=ty;
   if(locals)
     lvar->offset=locals->offset+8;
   else
@@ -63,8 +84,10 @@ Function *functions;
 
 Node *assign(){
   Node *node=equality();
-  if(consume("="))
+  if(consume("=")){
     node=new_node(ND_ASSIGN,node,assign());
+    node->ty=node->lhs->ty;
+  }
   return node;
 }
 
@@ -89,11 +112,12 @@ Node *stmt() {
     }
     return node;
   }
-  if(consume_token(TK_INT)){ // step17 int
+  if(token->kind==TK_INT){ // step18 pointer type
+    Type *ty=read_type();
     Token *tok=consume_ident();
     if(!tok)
       error_at(token->str,"expected a variable name");
-    new_lvar(tok);
+    new_lvar(tok,ty);
     if(!consume(";"))
       error_at(token->str,"You need ';'");
     return new_num(0);
@@ -154,24 +178,23 @@ void program(){
   Function head={0};
   Function *cur=&head;
   while(!at_eof()){
-    if(!consume_token(TK_INT))
-      error_at(token->str,"expected 'int'");
+    Type *return_ty=read_type();
     Function *fn=calloc(1,sizeof(Function));
     Token *name=consume_ident();
     if(!name)
       error_at(token->str,"expexted a function name");
     fn->name=name->str;
     fn->len=name->len;
+    fn->ty=return_ty;
     locals=NULL;
     expect("(");
     if(!consume(")")){
       do{
-        if(!consume_token(TK_INT))
-          error_at(token->str,"expected 'int'");
+        Type *param_ty=read_type();
         Token *param=consume_ident();
         if(!param)
           error_at(token->str,"expected a parameter name");
-        LVar *var=new_lvar(param);
+        LVar *var=new_lvar(param,param_ty);
         fn->param_cnt++;
         fn->param_offsets=realloc(
       			    fn->param_offsets,
@@ -261,12 +284,16 @@ Node *unary() {
     Node *node=calloc(1,sizeof(Node));
     node->kind=ND_ADDR;
     node->lhs=unary();
+    node->ty=pointer_to(node->lhs->ty);
     return node;
   }
   if(consume("*")){ // step16 pointer
     Node *node=calloc(1,sizeof(Node));
     node->kind=ND_DERFF;
     node->lhs=unary();
+    if(!node->lhs->ty||node->lhs->ty->kind!=TY_PTR)
+      error_at(token->str,"invalid pointer dereference");
+    node->ty=node->lhs->ty->ptr_to;
     return node;
   }
   return primary();
@@ -305,5 +332,6 @@ Node *primary() {
   if(!lvar)
     error_at(tok->str,"undefined variable");
   node->offset=lvar->offset;
+  node->ty=lvar->ty;
   return node;
 }
