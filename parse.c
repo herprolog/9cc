@@ -52,18 +52,21 @@ Type *array_of(Type *base,int size){
   return ty;
 }
 
-Node *decay(Node *node){
-  if(node->ty->kind==TY_ARRAY){
-    node->ty=pointer_to(node->ty->ptr_to);
-  }
-  return node;
-}
-
 Type *pointer_to(Type *base){
   Type *ty=calloc(1,sizeof(Type));
   ty->kind=TY_PTR;
   ty->ptr_to=base;
   return ty;
+}
+
+Node *decay(Node *node){
+  if(node->ty->kind!=TY_ARRAY)
+    return node;
+  Node *addr=calloc(1,sizeof(Node));
+  addr->kind=ND_ADDR;
+  addr->lhs=node;
+  addr->ty=pointer_to(node->ty->ptr_to);
+  return addr;
 }
 
 Type *read_type(){
@@ -168,7 +171,7 @@ Node *stmt() {
     node=calloc(1,sizeof(Node));
     node->kind=ND_IF;
     expect("(");
-    node->lhs=expr();
+    node->lhs=decay(expr());
     expect(")");
     node->rhs=stmt();
     if(consume_token(TK_ELSE))
@@ -189,15 +192,15 @@ Node *stmt() {
     node->kind=ND_FOR;
     expect("(");
     if(!consume(";")){
-      node->lhs=expr();
+      node->lhs=decay(expr());
       expect(";");
     }
     if(!consume(";")){
-      node->rhs=expr();
+      node->rhs=decay(expr());
       expect(";");
     }
     if(!consume(")")){
-      node->third=expr();
+      node->third=decay(expr());
       expect(")");
     }
     node->body=stmt();
@@ -206,7 +209,7 @@ Node *stmt() {
   if (consume_token(TK_RETURN)) {
     node = calloc(1, sizeof(Node));
     node->kind = ND_RETURN;
-    node->lhs = expr();
+    node->lhs = decay(expr());
   } else {
     node = expr();
   }
@@ -257,13 +260,13 @@ void program(){
 }
 
 Node *equality() {
-  Node *node = relational();
+  Node *node = decay(relational());
 
   for (;;) {
     if (consume("=="))
-      node = new_node(ND_EQ, node, relational());
+      node = new_node(ND_EQ, node, decay(relational()));
     else if (consume("!="))
-      node = new_node(ND_NE, node, relational());
+      node = new_node(ND_NE, node, decay(relational()));
     else
       return node;
   }
@@ -271,17 +274,17 @@ Node *equality() {
 
 // relational = add ("<" add | "<=" add | ">" add | ">=" add)*
 Node *relational() {
-  Node *node = add();
+  Node *node = decay(add());
 
   for (;;) {
     if (consume("<"))
-      node = new_node(ND_LT, node, add());
+      node = new_node(ND_LT, node, decay(add()));
     else if (consume("<="))
-      node = new_node(ND_LE, node, add());
+      node = new_node(ND_LE, node, decay(add()));
     else if (consume(">"))
-      node = new_node(ND_LT, add(), node);
+      node = new_node(ND_LT, decay(add()), node);
     else if (consume(">="))
-      node = new_node(ND_LE, add(), node);
+      node = new_node(ND_LE, decay(add()), node);
     else
       return node;
   }
