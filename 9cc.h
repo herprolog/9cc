@@ -49,6 +49,7 @@ typedef enum {
   ND_FUNCALL, // call function
   ND_ADDR, // address
   ND_DERFF, // conten of address
+  ND_GVAR, // global variable
 } NodeKind;
 
 typedef struct Type Type;
@@ -79,6 +80,18 @@ struct Node {
   int argc;
   Type *ty;
 };
+
+typedef struct GlobalVar GlobalVar;
+
+struct GlobalVar{
+  GlobalVar *next;
+  char *name;
+  int len;
+  Type *ty;
+};
+
+extern GlobalVar *globals;
+void gen_global_vars();
 
 typedef struct Function Function;
 
