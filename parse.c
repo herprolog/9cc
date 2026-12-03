@@ -38,6 +38,27 @@ LVar *find_lvar(Token *tok){
   return NULL;
 }
 
+int type_size(Type *ty){
+  if(ty->kind==TY_INT)return 4;
+  if(ty->kind==TY_PTR)return 8;
+  return type_size(ty->ptr_to)*ty->array_size;
+}
+
+Type *array_of(Type *base,int size){
+  Type *ty=calloc(1,sizeof(Type));
+  ty->kind=TY_ARRAY;
+  ty->ptr_to=base;
+  ty->array_size=size;
+  return ty;
+}
+
+Node *decay(Node *node){
+  if(node->ty->kind==TY_ARRAY){
+    node->ty=pointer_to(node->ty->ptr_to);
+  }
+  return node;
+}
+
 Type *pointer_to(Type *base){
   Type *ty=calloc(1,sizeof(Type));
   ty->kind=TY_PTR;
@@ -62,10 +83,12 @@ LVar *new_lvar(Token *tok,Type *ty){
   lvar->name=tok->str;
   lvar->len=tok->len;
   lvar->ty=ty;
+  int size=type_size(ty);
+  if(size<8)size=8;
   if(locals)
-    lvar->offset=locals->offset+8;
+    lvar->offset=locals->offset+size;
   else
-    lvar->offset=8;
+    lvar->offset=size;
   locals=lvar;
   return lvar;
 }
@@ -93,7 +116,8 @@ Function *find_func(Token *tok){
 Node *assign(){
   Node *node=equality();
   if(consume("=")){
-    node=new_node(ND_ASSIGN,node,assign());
+    node=decay(node);
+    node=new_node(ND_ASSIGN,node,decay(assign()));
     node->ty=node->lhs->ty;
   }
   return node;
@@ -125,6 +149,16 @@ Node *stmt() {
     Token *tok=consume_ident();
     if(!tok)
       error_at(token->str,"expected a variable name");
+    int sizes[16];
+    int count=0;
+    while(consume("[")){
+      if(count==16)error_at(token->str,"too many array dimensions");
+      sizes[count++]=expect_number();
+      if(sizes[count-1]<=0)error_at(token->str,"array size must be positive");
+      expect("]");
+    }
+    for(int i=count-1;i>=0;i--)
+      ty=array_of(ty,sizes[i]);
     new_lvar(tok,ty);
     if(!consume(";"))
       error_at(token->str,"You need ';'");
@@ -255,11 +289,11 @@ Node *relational() {
 
 // add = mul ("+" mul | "-" mul)*
 Node *add() {
-  Node *node = mul();
+  Node *node = decay(mul());
 
   for (;;) {
     if (consume("+")){
-      Node *rhs=mul();
+      Node *rhs=decay(mul());
       if(node->ty->kind==TY_PTR&&rhs->ty->kind==TY_INT){
         node=new_node(ND_ADD,node,rhs);
         node->ty=node->lhs->ty;
@@ -273,7 +307,7 @@ Node *add() {
         error_at(token->str,"invalid operands to pointer addition");
       }
     }else if(consume("-")){
-      Node *rhs=mul();
+      Node *rhs=decay(mul());
       if(node->ty->kind==TY_PTR&&rhs->ty->kind==TY_INT){
         node=new_node(ND_SUB,node,rhs);
         node->ty=node->lhs->ty;
@@ -292,13 +326,13 @@ Node *add() {
 
 // mul = unary ("*" unary | "/" unary)*
 Node *mul() {
-  Node *node = unary();
+  Node *node = decay(unary());
 
   for (;;) {
     if (consume("*"))
-      node = new_node(ND_MUL, node, unary());
+      node = new_node(ND_MUL, node, decay(unary()));
     else if (consume("/"))
-      node = new_node(ND_DIV, node, unary());
+      node = new_node(ND_DIV, node, decay(unary()));
     else
       return node;
   }
@@ -308,7 +342,7 @@ Node *mul() {
 Node *unary() {
   if(consume_token(TK_SIZEOF)){
     Node *node=unary();
-    return new_num(node->ty->kind==TY_INT?4:8);
+    return new_num(type_size(node->ty));
   }
   if (consume("+"))
     return unary();
@@ -324,7 +358,7 @@ Node *unary() {
   if(consume("*")){ // step16 pointer
     Node *node=calloc(1,sizeof(Node));
     node->kind=ND_DERFF;
-    node->lhs=unary();
+    node->lhs=decay(unary());
     if(!node->lhs->ty||node->lhs->ty->kind!=TY_PTR)
       error_at(token->str,"invalid pointer dereference");
     node->ty=node->lhs->ty->ptr_to;
