@@ -83,4 +83,11 @@ assert_error 'int main(){return x;}'
 assert_error 'int main(){x=1;return 0;}'
 assert_error 'int main(){int x;return *x;}'
 
+assert 3 'int x;int main(){x=3;return x;}'
+assert 7 'int x;int main(){x=3;int x;x=7;return x;}'
+assert 5 'int *p;int x;int main(){x=5;p=&x;return *p;}'
+assert 6 'int a[2];int main(){a[0]=2;a[1]=4;return a[0]+a[1];}'
+assert 8 'int a[2][2];int main(){a[1][1]=8;return a[1][1];}'
+assert 4 'int *p;int x;int main(){x=4;p=&x;return sizeof(p);}'
+
 echo OK
