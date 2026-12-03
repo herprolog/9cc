@@ -42,6 +42,11 @@ assert 40 'int main(){int a[10];return sizeof((a));}'
 assert 4 'int main(){int a[10];return sizeof(*a);}'
 assert 40 'int main(){int a[5][2];return sizeof(a);}'
 assert 3 'int main(){int a[2];*a=1;*(a+1)=2;int *p;p=a;return *p+*(p+1);}'
+assert 3 'int main(){int a[2];a[0]=1;a[1]=2;return a[0]+a[1];}'
+assert 7 'int main(){int a[3];int i;i=1;a[0]=3;a[1]=7;return a[i];}'
+assert 9 'int main(){int a[2][2];a[0][0]=1;a[0][1]=2;a[1][0]=3;a[1][1]=9;return a[1][1];}'
+assert 6 'int main(){int a[3];int *p;a[0]=2;a[1]=4;a[2]=6;p=a;return p[2];}'
+assert 6 'int main(){int a[2];a[0]=3;a[1]=6;return 2[a];}'
 
 cat > tmp.c <<'EOF'
 #include <stdlib.h>
