@@ -304,9 +304,12 @@ Node *mul() {
   }
 }
 
-// unary = ("+" | "-" | "&" | "*") unary
-//       | primary
+// unary = "sizeof" unary | ("+" | "-" | "&" | "*") unary | primary
 Node *unary() {
+  if(consume_token(TK_SIZEOF)){
+    Node *node=unary();
+    return new_num(node->ty->kind==TY_INT?4:8);
+  }
   if (consume("+"))
     return unary();
   if (consume("-"))
