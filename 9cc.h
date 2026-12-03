@@ -52,11 +52,12 @@ typedef enum {
 } NodeKind;
 
 typedef struct Type Type;
-typedef enum{TY_INT,TY_PTR}TypeKind;
+typedef enum{TY_INT,TY_PTR,TY_ARRAY}TypeKind;
 
 struct Type{
   TypeKind kind;
   Type *ptr_to;
+  int array_size;
 };
 
 typedef struct Node Node;
@@ -127,3 +128,4 @@ void error(char *fmt, ...);
 void program();
 
 void gen_function(Function *fn);
+int type_size(Type *ty);
