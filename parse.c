@@ -82,6 +82,13 @@ Node *primary();
 
 Function *functions;
 
+Function *find_func(Token *tok){
+  for(Function *fn=functions;fn;fn=fn->next)
+    if(fn->len==tok->len&&!memcmp(fn->name,tok->str,fn->len))
+      return fn;
+  return NULL;
+}
+
 Node *assign(){
   Node *node=equality();
   if(consume("=")){
@@ -204,11 +211,12 @@ void program(){
       }while(consume(","));
       expect(")");
     }
+    cur->next=fn;
+    cur=fn;
+    functions=head.next;
     fn->body=stmt();
     if(locals)
       fn->stack_size=locals->offset;
-    cur->next=fn;
-    cur=fn;
   }
   functions=head.next;
 }
@@ -317,6 +325,8 @@ Node *primary() {
     node->kind=ND_FUNCALL;
     node->funcname=tok->str;
     node->funcname_len=tok->len;
+    Function *fn=find_func(tok);
+    node->ty=fn?fn->ty:&int_ty;
     if(!consume(")")){
       do{
 	node->args=realloc(node->args,sizeof(Node*)*(node->argc+1));
