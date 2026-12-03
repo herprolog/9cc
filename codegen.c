@@ -44,7 +44,10 @@ void gen(Node *node) {
   if(node->kind==ND_DERFF){ // step16 pointer
     gen(node->lhs);
     printf("  pop rax\n");
-    printf("  mov rax,[rax]\n");
+    if(node->ty->kind==TY_INT)
+      printf("  movsxd rax,DWORD PTR [rax]\n");
+    else
+      printf("  mov rax,[rax]\n");
     printf("  push rax\n");
     return;
   }
@@ -156,7 +159,10 @@ void gen(Node *node) {
     gen(node->rhs);
     printf("  pop rdi\n");
     printf("  pop rax\n");
-    printf("  mov [rax],rdi\n");
+    if(node->lhs->ty->kind==TY_INT)
+      printf("  mov DWORD PTR [rax],edi\n");
+    else
+      printf("  mov [rax],rdi\n");
     printf("  push rdi\n");
     return;
   }
@@ -169,10 +175,23 @@ void gen(Node *node) {
 
   switch (node->kind) {
     case ND_ADD:
-      printf("  add rax, rdi\n");
+      if(node->lhs->ty->kind==TY_PTR){
+        int size=node->lhs->ty->ptr_to->kind==TY_INT?4:8;
+        printf("  imul rdi,%d\n",size);
+      }else if(node->rhs->ty->kind==TY_PTR){
+        int size=node->rhs->ty->ptr_to->kind==TY_INT?4:8;
+        printf("  imul rax,%d\n",size);
+        printf("  add rax,rdi\n");
+        break;
+      }
+      printf("  add rax,rdi\n");
       break;
     case ND_SUB:
-      printf("  sub rax, rdi\n");
+      if(node->lhs->ty->kind==TY_PTR){
+        int size=node->lhs->ty->ptr_to->kind==TY_INT?4:8;
+        printf("  imul rdi,%d\n",size);
+      }
+      printf("  sub rax,rdi\n");
       break;
     case ND_MUL:
       printf("  imul rax, rdi\n");
