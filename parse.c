@@ -182,7 +182,7 @@ Node *stmt() {
     node=calloc(1,sizeof(Node));
     node->kind=ND_WHILE;
     expect("(");
-    node->lhs=expr();
+    node->lhs=decay(expr());
     expect(")");
     node->body=stmt();
     return node;
