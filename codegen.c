@@ -37,14 +37,21 @@ void gen_function(Function *fn){
   static char *argreg[]={
     "rdi","rsi","rdx","rcx","r8","r9"
   };
+  static char *argreg8[]={
+    "dil","sil","dl","cl","r8b","r9b"
+  };
   if(fn->param_cnt>6)
     error("too many parameters");
   printf("%.*s:\n",fn->len,fn->name);
   printf("  push rbp\n");
   printf("  mov rbp,rsp\n");
   printf("  sub rsp,%d\n",fn->stack_size);
-  for(int i=0;i<fn->param_cnt;i++)
-    printf("  mov [rbp-%d],%s\n",fn->param_offsets[i],argreg[i]);
+  for(int i=0;i<fn->param_cnt;i++){
+    if(fn->param_types[i]->kind==TY_CHAR)
+      printf("  mov BYTE PTR [rbp-%d],%s\n",fn->param_offsets[i],argreg8[i]);
+    else
+      printf("  mov [rbp-%d],%s\n",fn->param_offsets[i],argreg[i]);
+  }
   gen(fn->body);
   printf("  pop rax\n");
   printf("  mov rsp, rbp\n");
@@ -66,6 +73,8 @@ void gen(Node *node) {
     }
     if(node->ty->kind==TY_INT)
       printf("  movsxd rax,DWORD PTR [rax]\n");
+    else if(node->ty->kind==TY_CHAR)
+      printf("  movsx rax,BYTE PTR [rax]\n");
     else
       printf("  mov rax,[rax]\n");
     printf("  push rax\n");
@@ -177,6 +186,8 @@ void gen(Node *node) {
     }
     if(node->ty->kind==TY_INT)
       printf("  movsxd rax,DWORD PTR [rax]\n");
+    else if(node->ty->kind==TY_CHAR)
+      printf("  movsx rax,BYTE PTR [rax]\n");
     else
       printf("  mov rax,[rax]\n");
     printf("  push rax\n");
@@ -190,6 +201,8 @@ void gen(Node *node) {
     }
     if(node->ty->kind==TY_INT)
       printf("  movsxd rax,DWORD PTR [rax]\n");
+    else if(node->ty->kind==TY_CHAR)
+      printf("  movsx rax,BYTE PTR [rax]\n");
     else
       printf("  mov rax,[rax]\n");
     printf("  push rax\n");
@@ -201,6 +214,8 @@ void gen(Node *node) {
     printf("  pop rax\n");
     if(node->lhs->ty->kind==TY_INT)
       printf("  mov DWORD PTR [rax],edi\n");
+    else if(node->lhs->ty->kind==TY_CHAR)
+      printf("  mov BYTE PTR [rax],dil\n");
     else
       printf("  mov [rax],rdi\n");
     printf("  push rdi\n");
