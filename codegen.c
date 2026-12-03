@@ -151,6 +151,10 @@ void gen(Node *node) {
   case ND_LVAR:
     gen_lval(node);
     printf("  pop rax\n");
+    if(node->ty->kind==TY_ARRAY){
+      printf("  push rax\n");
+      return;
+    }
     if(node->ty->kind==TY_INT)
       printf("  movsxd rax,DWORD PTR [rax]\n");
     else
@@ -179,10 +183,10 @@ void gen(Node *node) {
   switch (node->kind) {
     case ND_ADD:
       if(node->lhs->ty->kind==TY_PTR){
-        int size=node->lhs->ty->ptr_to->kind==TY_INT?4:8;
+        int size=type_size(node->lhs->ty->ptr_to);
         printf("  imul rdi,%d\n",size);
       }else if(node->rhs->ty->kind==TY_PTR){
-        int size=node->rhs->ty->ptr_to->kind==TY_INT?4:8;
+        int size=type_size(node->rhs->ty->ptr_to);
         printf("  imul rax,%d\n",size);
         printf("  add rax,rdi\n");
         break;
