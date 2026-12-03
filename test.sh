@@ -36,7 +36,7 @@ assert 8 'int main(){int *p;return sizeof(p+3);}'
 assert 4 'int main(){int x;int *p;p=&x;return sizeof(*p);}'
 assert 4 'int main(){return sizeof(1);}'
 assert 4 'int main(){return sizeof(sizeof(1));}'
-assert 4 'int main(){int x;x=1;return sizeof(x=3)+x;}'
+assert 5 'int main(){int x;x=1;return sizeof(x=3)+x;}'
 
 cat > tmp.c <<'EOF'
 #include <stdlib.h>
