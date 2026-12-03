@@ -1,6 +1,7 @@
 #include "9cc.h"
 
 Type int_ty={TY_INT,NULL};
+Type char_ty={TY_CHAR,NULL};
 
 Node *new_node(NodeKind kind, Node *lhs, Node *rhs) {
   Node *node = calloc(1, sizeof(Node));
@@ -49,6 +50,7 @@ LVar *find_lvar(Token *tok){
 
 int type_size(Type *ty){
   if(ty->kind==TY_INT)return 4;
+  if(ty->kind==TY_CHAR)return 1;
   if(ty->kind==TY_PTR)return 8;
   return type_size(ty->ptr_to)*ty->array_size;
 }
@@ -79,9 +81,13 @@ Node *decay(Node *node){
 }
 
 Type *read_type(){
-  if(!consume_token(TK_INT))
-    error_at(token->str,"expected 'int'");
-  Type *ty=&int_ty;
+  Type *ty;
+  if(consume_token(TK_INT))
+    ty=&int_ty;
+  else if(consume_token(TK_CHAR))
+    ty=&char_ty;
+  else
+    error_at(token->str,"expected a type");
   while(consume("*"))
     ty=pointer_to(ty);
   return ty;
@@ -255,6 +261,8 @@ void program(){
           fn->param_cnt++;
           fn->param_offsets=realloc(fn->param_offsets,sizeof(int)*fn->param_cnt);
           fn->param_offsets[fn->param_cnt-1]=var->offset;
+          fn->param_types=realloc(fn->param_types,sizeof(Type*)*fn->param_cnt);
+          fn->param_types[fn->param_cnt-1]=param_ty;
         }while(consume(","));
         expect(")");
       }
