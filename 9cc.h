@@ -50,6 +50,14 @@ typedef enum {
   ND_DERFF, // conten of address
 } NodeKind;
 
+typedef struct Type Type;
+typedef enum{TY_INT,TY_PTR}TypeKind;
+
+struct Type{
+  TypeKind kind;
+  Type *ptr_to;
+};
+
 typedef struct Node Node;
 
 struct Node {
@@ -67,6 +75,7 @@ struct Node {
   int funcname_len;
   Node **args;
   int argc;
+  Type *ty;
 };
 
 typedef struct Function Function;
@@ -79,6 +88,7 @@ struct Function{
   int param_cnt;
   int *param_offsets;
   int stack_size;
+  Type *ty;
 };
 
 extern Function *functions;
