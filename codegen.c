@@ -44,6 +44,10 @@ void gen(Node *node) {
   if(node->kind==ND_DERFF){ // step16 pointer
     gen(node->lhs);
     printf("  pop rax\n");
+    if(node->ty->kind==TY_ARRAY){
+      printf("  push rax\n");
+      return;
+    }
     if(node->ty->kind==TY_INT)
       printf("  movsxd rax,DWORD PTR [rax]\n");
     else
