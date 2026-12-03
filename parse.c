@@ -342,7 +342,7 @@ Node *mul() {
   }
 }
 
-// unary = "sizeof" unary | ("+" | "-" | "&" | "*") unary | primary
+// unary = "sizeof" unary | ("+" | "-" | "&" | "*") unary | postfix
 Node *unary() {
   if(consume_token(TK_SIZEOF)){
     Node *node=unary();
