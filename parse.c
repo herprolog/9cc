@@ -31,6 +31,15 @@ struct LVar{
 
 LVar *locals;
 
+GlobalVar *globals;
+
+GlobalVar *find_gvar(Token *tok){
+  for(GlobalVar *var=globals;var;var=var->next)
+    if(var->len==tok->len&&!memcmp(tok->str,var->name,var->len))
+      return var;
+  return NULL;
+}
+
 LVar *find_lvar(Token *tok){
   for(LVar *var=locals;var;var=var->next)
     if(var->len==tok->len&&!memcmp(tok->str,var->name,var->len))
@@ -223,41 +232,63 @@ Node *stmt() {
 void program(){
   Function head={0};
   Function *cur=&head;
+  GlobalVar ghead={0};
+  GlobalVar *gcur=&ghead;
   while(!at_eof()){
-    Type *return_ty=read_type();
-    Function *fn=calloc(1,sizeof(Function));
+    Type *ty=read_type();
     Token *name=consume_ident();
     if(!name)
-      error_at(token->str,"expexted a function name");
-    fn->name=name->str;
-    fn->len=name->len;
-    fn->ty=return_ty;
-    locals=NULL;
-    expect("(");
-    if(!consume(")")){
-      do{
-        Type *param_ty=read_type();
-        Token *param=consume_ident();
-        if(!param)
-          error_at(token->str,"expected a parameter name");
-        LVar *var=new_lvar(param,param_ty);
-        fn->param_cnt++;
-        fn->param_offsets=realloc(
-      			    fn->param_offsets,
-      			    sizeof(int)*fn->param_cnt
-      			   );
-        fn->param_offsets[fn->param_cnt-1]=var->offset;
-      }while(consume(","));
-      expect(")");
+      error_at(token->str,"expected a function or variable name");
+    if(consume("(")){
+      Function *fn=calloc(1,sizeof(Function));
+      fn->name=name->str;
+      fn->len=name->len;
+      fn->ty=ty;
+      locals=NULL;
+      if(!consume(")")){
+        do{
+          Type *param_ty=read_type();
+          Token *param=consume_ident();
+          if(!param)
+            error_at(token->str,"expected a parameter name");
+          LVar *var=new_lvar(param,param_ty);
+          fn->param_cnt++;
+          fn->param_offsets=realloc(fn->param_offsets,sizeof(int)*fn->param_cnt);
+          fn->param_offsets[fn->param_cnt-1]=var->offset;
+        }while(consume(","));
+        expect(")");
+      }
+      cur->next=fn;
+      cur=fn;
+      functions=head.next;
+      fn->body=stmt();
+      if(locals)
+        fn->stack_size=locals->offset;
+    }else{
+      int sizes[16];
+      int count=0;
+      while(consume("[")){
+        if(count==16)error_at(token->str,"too many array dimensions");
+        sizes[count++]=expect_number();
+        if(sizes[count-1]<=0)error_at(token->str,"array size must be positive");
+        expect("]");
+      }
+      for(int i=count-1;i>=0;i--)
+        ty=array_of(ty,sizes[i]);
+      if(find_gvar(name))
+        error_at(name->str,"duplicate global variable");
+      GlobalVar *var=calloc(1,sizeof(GlobalVar));
+      var->name=name->str;
+      var->len=name->len;
+      var->ty=ty;
+      gcur->next=var;
+      gcur=var;
+      globals=ghead.next;
+      expect(";");
     }
-    cur->next=fn;
-    cur=fn;
-    functions=head.next;
-    fn->body=stmt();
-    if(locals)
-      fn->stack_size=locals->offset;
   }
   functions=head.next;
+  globals=ghead.next;
 }
 
 Node *equality() {
@@ -424,11 +455,19 @@ Node *primary() {
     return node;
   }
   Node *node=calloc(1,sizeof(Node));
-  node->kind=ND_LVAR;
   LVar *lvar=find_lvar(tok);
-  if(!lvar)
+  if(lvar){
+    node->kind=ND_LVAR;
+    node->offset=lvar->offset;
+    node->ty=lvar->ty;
+    return node;
+  }
+  GlobalVar *gvar=find_gvar(tok);
+  if(!gvar)
     error_at(tok->str,"undefined variable");
-  node->offset=lvar->offset;
-  node->ty=lvar->ty;
+  node->kind=ND_GVAR;
+  node->funcname=gvar->name;
+  node->funcname_len=gvar->len;
+  node->ty=gvar->ty;
   return node;
 }
