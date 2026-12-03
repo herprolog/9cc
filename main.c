@@ -141,6 +141,10 @@ Token *tokenize(){
       create_cur(TK_INT,&cur,&p,3);
       continue;
     }
+    if(judge_ident(p,"char",4)){
+      create_cur(TK_CHAR,&cur,&p,4);
+      continue;
+    }
     if(judge_ident(p,"sizeof",6)){
       create_cur(TK_SIZEOF,&cur,&p,6);
       continue;
