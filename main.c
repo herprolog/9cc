@@ -141,6 +141,10 @@ Token *tokenize(){
       create_cur(TK_INT,&cur,&p,3);
       continue;
     }
+    if(judge_ident(p,"sizeof",6)){
+      create_cur(TK_SIZEOF,&cur,&p,6);
+      continue;
+    }
     if(isalpha(*p)){
       char *start=p;
       do{
