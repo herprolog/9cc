@@ -38,7 +38,7 @@ assert 4 'int main(){return sizeof(1);}'
 assert 4 'int main(){return sizeof(sizeof(1));}'
 assert 5 'int main(){int x;x=1;return sizeof(x=3)+x;}'
 assert 40 'int main(){int a[10];return sizeof(a);}'
-assert 8 'int main(){int a[10];return sizeof(*a);}'
+assert 4 'int main(){int a[10];return sizeof(*a);}'
 assert 40 'int main(){int a[5][2];return sizeof(a);}'
 assert 3 'int main(){int a[2];*a=1;*(a+1)=2;int *p;p=a;return *p+*(p+1);}'
 
