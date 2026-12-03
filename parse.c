@@ -345,7 +345,10 @@ Node *mul() {
 Node *unary() {
   if(consume_token(TK_SIZEOF)){
     Node *node=unary();
-    return new_num(type_size(node->ty));
+    Type *ty=node->ty;
+    if(node->kind==ND_ADDR&&node->lhs->ty->kind==TY_ARRAY)
+      ty=node->lhs->ty;
+    return new_num(type_size(ty));
   }
   if (consume("+"))
     return unary();
