@@ -105,6 +105,7 @@ Node *relational();
 Node *add();
 Node *mul();
 Node *unary();
+Node *postfix();
 Node *primary();
 
 Function *functions;
@@ -370,7 +371,27 @@ Node *unary() {
     node->ty=node->lhs->ty->ptr_to;
     return node;
   }
-  return primary();
+  return postfix();
+}
+
+Node *postfix(){
+  Node *node=primary();
+  for(;;){
+    if(consume("[")){
+      Node *idx=expr();
+      expect("]");
+      node=decay(node);
+      idx=decay(idx);
+      if(node->ty->kind!=TY_PTR||idx->ty->kind!=TY_INT)
+        error_at(token->str,"invalid array subscript");
+      Node *add=new_node(ND_ADD,node,idx);
+      add->ty=node->ty;
+      node=new_node(ND_DERFF,add,NULL);
+      node->ty=add->ty->ptr_to;
+    }else{
+      return node;
+    }
+  }
 }
 
 // primary = "(" expr ")" | num | ident
