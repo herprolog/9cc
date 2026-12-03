@@ -257,12 +257,34 @@ Node *add() {
   Node *node = mul();
 
   for (;;) {
-    if (consume("+"))
-      node = new_node(ND_ADD, node, mul());
-    else if (consume("-"))
-      node = new_node(ND_SUB, node, mul());
-    else
+    if (consume("+")){
+      Node *rhs=mul();
+      if(node->ty->kind==TY_PTR&&rhs->ty->kind==TY_INT){
+        node=new_node(ND_ADD,node,rhs);
+        node->ty=node->lhs->ty;
+      }else if(node->ty->kind==TY_INT&&rhs->ty->kind==TY_PTR){
+        node=new_node(ND_ADD,node,rhs);
+        node->ty=node->rhs->ty;
+      }else if(node->ty->kind==TY_INT&&rhs->ty->kind==TY_INT){
+        node=new_node(ND_ADD,node,rhs);
+        node->ty=&int_ty;
+      }else{
+        error_at(token->str,"invalid operands to pointer addition");
+      }
+    }else if(consume("-")){
+      Node *rhs=mul();
+      if(node->ty->kind==TY_PTR&&rhs->ty->kind==TY_INT){
+        node=new_node(ND_SUB,node,rhs);
+        node->ty=node->lhs->ty;
+      }else if(node->ty->kind==TY_INT&&rhs->ty->kind==TY_INT){
+        node=new_node(ND_SUB,node,rhs);
+        node->ty=&int_ty;
+      }else{
+        error_at(token->str,"invalid operands to pointer subtraction");
+      }
+    }else{
       return node;
+    }
   }
 }
 
