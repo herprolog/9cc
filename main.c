@@ -168,6 +168,8 @@ int main(int argc,char **argv){
   program();
   printf(".intel_syntax noprefix\n");
   printf(".globl main\n");
+  gen_global_vars();
+  printf(".text\n");
   for(Function *fn=functions;fn;fn=fn->next){
     gen_function(fn);
   }
