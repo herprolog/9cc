@@ -9,12 +9,28 @@ void gen_lval(Node *node){
     printf("  push rax\n");
     return;
   }
+  if(node->kind==ND_GVAR){
+    printf("  lea rax,[rip+%.*s]\\n",node->funcname_len,node->funcname);
+    printf("  push rax\\n");
+    return;
+  }
   if(node->kind!=ND_LVAR)
     error("left assignment is not a variable");
 
   printf("  mov rax, rbp\n");
   printf("  sub rax, %d\n",node->offset);
   printf("  push rax\n");
+}
+
+void gen_global_vars(){
+  if(!globals)return;
+  printf(".bss\\n");
+  for(GlobalVar *var=globals;var;var=var->next){
+    printf(".globl %.*s\\n",var->len,var->name);
+    printf(".align 8\\n");
+    printf("%.*s:\\n",var->len,var->name);
+    printf("  .zero %d\\n",type_size(var->ty));
+  }
 }
 
 void gen_function(Function *fn){
@@ -151,6 +167,19 @@ void gen(Node *node) {
   switch(node->kind){
   case ND_NUM:
     printf("  push %d\n", node->val);
+    return;
+  case ND_GVAR:
+    gen_lval(node);
+    printf("  pop rax\\n");
+    if(node->ty->kind==TY_ARRAY){
+      printf("  push rax\\n");
+      return;
+    }
+    if(node->ty->kind==TY_INT)
+      printf("  movsxd rax,DWORD PTR [rax]\\n");
+    else
+      printf("  mov rax,[rax]\\n");
+    printf("  push rax\\n");
     return;
   case ND_LVAR:
     gen_lval(node);
