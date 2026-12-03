@@ -163,7 +163,7 @@ Node *stmt() {
     }
     return node;
   }
-  if(token->kind==TK_INT){ // step18 pointer type
+  if(token->kind==TK_INT||token->kind==TK_CHAR){ // step18 pointer and char types
     Type *ty=read_type();
     Token *tok=consume_ident();
     if(!tok)
