@@ -195,7 +195,7 @@ void gen(Node *node) {
       break;
     case ND_SUB:
       if(node->lhs->ty->kind==TY_PTR){
-        int size=node->lhs->ty->ptr_to->kind==TY_INT?4:8;
+        int size=type_size(node->lhs->ty->ptr_to);
         printf("  imul rdi,%d\n",size);
       }
       printf("  sub rax,rdi\n");
