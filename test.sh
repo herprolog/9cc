@@ -90,4 +90,11 @@ assert 6 'int a[2];int main(){a[0]=2;a[1]=4;return a[0]+a[1];}'
 assert 8 'int a[2][2];int main(){a[1][1]=8;return a[1][1];}'
 assert 8 'int *p;int x;int main(){x=4;p=&x;return sizeof(p);}'
 
+assert 3 'int main(){char x[3];x[0]=-1;x[1]=2;int y;y=4;return x[0]+y;}'
+assert 1 'int main(){char x;x=255;return x+2;}'
+assert 3 'int main(){char *p;char x;x=3;p=&x;return *p;}'
+assert 5 'char x;int main(){x=5;return x;}'
+assert 7 'int get(char x){return x;}int main(){return get(7);}'
+assert 9 'int main(){char a[2][2];a[1][1]=9;return a[1][1];}'
+
 echo OK
