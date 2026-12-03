@@ -46,7 +46,7 @@ assert 3 'int main(){int a[2];a[0]=1;a[1]=2;return a[0]+a[1];}'
 assert 7 'int main(){int a[3];int i;i=1;a[0]=3;a[1]=7;return a[i];}'
 assert 9 'int main(){int a[2][2];a[0][0]=1;a[0][1]=2;a[1][0]=3;a[1][1]=9;return a[1][1];}'
 assert 6 'int main(){int a[3];int *p;a[0]=2;a[1]=4;a[2]=6;p=a;return p[2];}'
-assert 4 'int main(){int a[2][2];return sizeof(a[1]);}'
+assert 8 'int main(){int a[2][2];return sizeof(a[1]);}'
 assert 5 'int main(){int a[3];int i;i=1;a[i+1]=5;return a[2];}'
 
 cat > tmp.c <<'EOF'
