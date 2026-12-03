@@ -150,12 +150,12 @@ void gen(Node *node) {
     return;
   case ND_LVAR:
     gen_lval(node);
-    printf("  pop rax\\n");
+    printf("  pop rax\n");
     if(node->ty->kind==TY_INT)
-      printf("  movsxd rax,DWORD PTR [rax]\\n");
+      printf("  movsxd rax,DWORD PTR [rax]\n");
     else
-      printf("  mov rax,[rax]\\n");
-    printf("  push rax\\n");
+      printf("  mov rax,[rax]\n");
+    printf("  push rax\n");
     return;
   case ND_ASSIGN:
     gen_lval(node->lhs);
