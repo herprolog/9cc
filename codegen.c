@@ -111,7 +111,7 @@ void gen(Node *node) {
     printf("  and rsp,-16\n");
     printf("  sub rsp,16\n");
     printf("  mov [rsp],rax\n");
-    printf("  xor eax,eax\\n");
+    printf("  xor eax,eax\n");
     printf("  call %.*s\n",node->funcname_len,node->funcname);
     printf("  mov rsp,[rsp]\n");
     printf("  push rax\n");
