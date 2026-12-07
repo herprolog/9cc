@@ -33,6 +33,8 @@ struct LVar{
 LVar *locals;
 
 GlobalVar *globals;
+StringLiteral *string_literals;
+static int string_literal_count;
 
 GlobalVar *find_gvar(Token *tok){
   for(GlobalVar *var=globals;var;var=var->next)
@@ -435,6 +437,22 @@ Node *postfix(){
 
 // primary = "(" expr ")" | num | ident
 Node *primary() {
+  if(token->kind==TK_STR){
+    Token *tok=token;
+    token=token->next;
+    StringLiteral *str=calloc(1,sizeof(StringLiteral));
+    str->str=tok->str;
+    str->len=tok->len;
+    str->id=string_literal_count++;
+    StringLiteral **cur=&string_literals;
+    while(*cur)cur=&(*cur)->next;
+    *cur=str;
+    Node *node=calloc(1,sizeof(Node));
+    node->kind=ND_STR;
+    node->val=str->id;
+    node->ty=array_of(&char_ty,tok->len+1);
+    return node;
+  }
   if (consume("(")) {
     Node *node = expr();
     expect(")");
