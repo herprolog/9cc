@@ -100,4 +100,14 @@ assert 3 'int main(){char a[3];return sizeof(a);}'
 assert 5 'int main(){char a[3];char *p;p=a;*(p+1)=5;return a[1];}'
 assert 6 'char a[2];int main(){a[1]=6;return a[1];}'
 
+assert 4 'int main(){return sizeof("abc");}'
+assert 1 'int main(){return "abc"[0]==97;}'
+assert 1 'int main(){char *p;p="abc";return p[2]==99;}'
+assert 1 'int main(){return ""[0]==0;}'
+
+./9cc 'int main(){printf("hello %s","world");return 0;}' > tmp.s
+cc -o tmp tmp.s
+output=$(./tmp)
+if [ "$output" = "hello world" ]; then echo "string literal printf => $output"; else echo "string literal printf => hello world expected, but got $output"; exit 1; fi
+
 echo OK
