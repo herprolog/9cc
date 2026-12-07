@@ -9,6 +9,11 @@ void gen_lval(Node *node){
     printf("  push rax\n");
     return;
   }
+  if(node->kind==ND_STR){
+    printf("  lea rax,[rip+.L.str.%d]\n",node->val);
+    printf("  push rax\n");
+    return;
+  }
   if(node->kind==ND_GVAR){
     printf("  lea rax,[rip+%.*s]\n",node->funcname_len,node->funcname);
     printf("  push rax\n");
@@ -20,6 +25,21 @@ void gen_lval(Node *node){
   printf("  mov rax, rbp\n");
   printf("  sub rax, %d\n",node->offset);
   printf("  push rax\n");
+}
+
+void gen_string_literals(){
+  if(!string_literals)return;
+  printf(".section .rodata\n");
+  for(StringLiteral *str=string_literals;str;str=str->next){
+    printf(".L.str.%d:\n",str->id);
+    printf("  .byte ");
+    for(int i=0;i<str->len;i++){
+      if(i)printf(",");
+      printf("%u",(unsigned char)str->str[i]);
+    }
+    if(str->len)printf(",");
+    printf("0\n");
+  }
 }
 
 void gen_global_vars(){
@@ -91,6 +111,7 @@ void gen(Node *node) {
     printf("  and rsp,-16\n");
     printf("  sub rsp,16\n");
     printf("  mov [rsp],rax\n");
+    printf("  xor eax,eax\\n");
     printf("  call %.*s\n",node->funcname_len,node->funcname);
     printf("  mov rsp,[rsp]\n");
     printf("  push rax\n");
