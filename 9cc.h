@@ -9,6 +9,7 @@ typedef enum{
   TK_RESERVED, // symbol
   TK_IDENT, // identifier
   TK_NUM, // integer
+  TK_STR, // string literal
   TK_EOF, //end of input
   TK_RETURN, // return
   TK_IF, // if
@@ -40,6 +41,7 @@ typedef enum {
   ND_LT,  // <
   ND_LE,  // <=
   ND_NUM, // Integer
+  ND_STR, // string literal
   ND_LVAR, // variable
   ND_ASSIGN, // assignment
   ND_RETURN, // return
@@ -81,6 +83,18 @@ struct Node {
   int argc;
   Type *ty;
 };
+
+typedef struct StringLiteral StringLiteral;
+
+struct StringLiteral{
+  StringLiteral *next;
+  char *str;
+  int len;
+  int id;
+};
+
+extern StringLiteral *string_literals;
+void gen_string_literals();
 
 typedef struct GlobalVar GlobalVar;
 
