@@ -110,6 +110,15 @@ Token *tokenize(){
       create_cur(TK_RESERVED,&cur,&p,1);
       continue;
     }
+    if(*p=='"'){
+      char *start=++p;
+      while(*p&&*p!='"')p++;
+      if(!*p)error_at(start,"unterminated string literal");
+      cur=new_token(TK_STR,cur,start);
+      cur->len=p-start;
+      p++;
+      continue;
+    }
     if(isdigit(*p)){
       cur=new_token(TK_NUM,cur,p);
       char *q=p;
@@ -172,6 +181,7 @@ int main(int argc,char **argv){
   program();
   printf(".intel_syntax noprefix\n");
   printf(".globl main\n");
+  gen_string_literals();
   gen_global_vars();
   printf(".text\n");
   for(Function *fn=functions;fn;fn=fn->next){
