@@ -17,6 +17,17 @@ assert() {
   fi
 }
 
+assert 1 'int main(){// this is a line comment
+return 1;}'
+assert 2 'int main(){/* block comment */return 2;}'
+assert 3 'int main(){int/* between type and name */x;x=3;return x;}'
+assert 7 'int main(){/* first line
+second line
+third line */return 7;}'
+assert 1 'int main(){return 1;// comment at end of line
+}'
+assert 1 'int main(){return "/* not a comment */"[0]==47;}'
+
 assert 0 'int main(){return 0;}'
 assert 3 'int main(){int a;int b;a=1;b=2;return a+b;}'
 assert 1 'int main(){if(1)return 1;else return 2;}'
@@ -129,5 +140,17 @@ if ./9cc tmp.c > /dev/null 2> tmp.err; then
   exit 1
 fi
 if grep -q 'tmp.c:2:' tmp.err; then echo "line number error => OK"; else cat tmp.err; exit 1; fi
+
+printf 'int main(){\n  /* comment never ends\n}\n' > tmp.c
+if ./9cc tmp.c > /dev/null 2> tmp.err; then
+  echo "unterminated block comment => error expected, but succeeded"
+  exit 1
+fi
+if grep -q 'tmp.c:2:.*unterminated block comment' tmp.err; then
+  echo "unterminated block comment => OK"
+else
+  cat tmp.err
+  exit 1
+fi
 
 echo OK

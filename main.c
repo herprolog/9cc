@@ -117,6 +117,19 @@ Token *tokenize(){
       p++;
       continue;
     }
+    // 行コメントをスキップ
+    if(startswith(p,"//")){
+      p+=2;
+      while(*p&&*p!='\n')p++;
+      continue;
+    }
+    // ブロックコメントをスキップ
+    if(startswith(p,"/*")){
+      char *q=strstr(p+2,"*/");
+      if(!q)error_at(p,"unterminated block comment");
+      p=q+2;
+      continue;
+    }
     if(startswith(p,"==")||startswith(p,"!=")||
        startswith(p,"<=")||startswith(p,">=")){
       create_cur(TK_RESERVED,&cur,&p,2);
