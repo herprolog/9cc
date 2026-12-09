@@ -3,7 +3,7 @@ assert() {
   expected="$1"
   input="$2"
 
-  printf '%s\\n' "$input" > tmp.c
+  printf '%s\n' "$input" > tmp.c
   ./9cc tmp.c > tmp.s
   cc -o tmp tmp.s
   ./tmp
@@ -57,14 +57,14 @@ void alloc4(int **p,int a,int b,int c,int d){
   (*p)[0]=a;(*p)[1]=b;(*p)[2]=c;(*p)[3]=d;
 }
 EOF
-printf '%s\\n' 'int main(){int *p;alloc4(&p,1,2,4,8);int *q;q=p+2;return *q;}' > tmp.c
-./9cc tmp.c > tmp.s
+printf '%s\n' 'int main(){int *p;alloc4(&p,1,2,4,8);int *q;q=p+2;return *q;}' > tmp_input.c
+./9cc tmp_input.c > tmp.s
 cc -o tmp tmp.s tmp.c
 ./tmp
 actual="$?"
 if [ "$actual" = 4 ]; then echo "pointer addition => $actual"; else echo "pointer addition => 4 expected, but got $actual"; exit 1; fi
-printf '%s\\n' 'int main(){int *p;alloc4(&p,1,2,4,8);int *q;q=p+3-1;return *q;}' > tmp.c
-./9cc tmp.c > tmp.s
+printf '%s\n' 'int main(){int *p;alloc4(&p,1,2,4,8);int *q;q=p+3-1;return *q;}' > tmp_input.c
+./9cc tmp_input.c > tmp.s
 cc -o tmp tmp.s tmp.c
 ./tmp
 actual="$?"
@@ -74,7 +74,7 @@ rm -f tmp.c
 assert_error() {
   input="$1"
 
-  printf '%s\\n' "$input" > tmp.c
+  printf '%s\n' "$input" > tmp.c
   if ./9cc tmp.c > /dev/null 2>&1; then
     echo "$input => error expected, but succeeded"
     exit 1
@@ -109,21 +109,21 @@ assert 1 'int main(){return "abc"[0]==97;}'
 assert 1 'int main(){char *p;p="abc";return p[2]==99;}'
 assert 1 'int main(){return ""[0]==0;}'
 
-printf '%s\\n' 'int main(){printf("hello %s","world");return 0;}' > tmp.c
+printf '%s\n' 'int main(){printf("hello %s","world");return 0;}' > tmp.c
 ./9cc tmp.c > tmp.s
 cc -o tmp tmp.s
 output=$(./tmp)
 if [ "$output" = "hello world" ]; then echo "string literal printf => $output"; else echo "string literal printf => hello world expected, but got $output"; exit 1; fi
 
 # ファイル入力と複数行エラー表示
-printf 'int main(){\\n  return 9;\\n}\\n' > tmp.c
-./9cc tmp.c > tmp.s
+printf 'int main(){\n  return 9;\n}\n' > tmp_input.c
+./9cc tmp_input.c > tmp.s
 cc -o tmp tmp.s
 ./tmp
 actual="$?"
 if [ "$actual" = 9 ]; then echo "file input => $actual"; else echo "file input => 9 expected, but got $actual"; exit 1; fi
 
-printf 'int main(){\\n  return missing;\\n}\\n' > tmp.c
+printf 'int main(){\n  return missing;\n}\n' > tmp.c
 if ./9cc tmp.c > /dev/null 2> tmp.err; then
   echo "line number error => error expected, but succeeded"
   exit 1
