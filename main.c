@@ -1,7 +1,9 @@
 #include "9cc.h"
+#include <errno.h>
 
 Token *token;
 char *user_input;
+static char *current_filename;
 
 void error(char *fmt, ...){
   va_list ap;
@@ -16,10 +18,24 @@ void error_at(char *loc, char *fmt, ...){
   va_list ap;
   va_start(ap,fmt);
 
-  int pos = loc - user_input;
-  fprintf(stderr, "%s\n", user_input);
-  fprintf(stderr, "%*s",pos, " ");
-  fprintf(stderr, "^ ");
+  int line_no=1;
+  char *line_start=user_input;
+  for(char *p=user_input;p<loc;p++){
+    if(*p=='\n'){
+      line_no++;
+      line_start=p+1;
+    }
+  }
+
+  char *line_end=loc;
+  while(*line_end&&*line_end!='\n')line_end++;
+
+  fprintf(stderr,"%s:%d: ",current_filename,line_no);
+  fwrite(line_start,1,line_end-line_start,stderr);
+  fprintf(stderr,"\n");
+  for(char *p=line_start;p<loc;p++)
+    fputc(*p=='\t'?'\t':' ',stderr);
+  fprintf(stderr,"^ ");
   vfprintf(stderr,fmt,ap);
   fprintf(stderr,"\n");
   exit(1);
@@ -173,11 +189,40 @@ Token *tokenize(){
   return head.next;
 }
 
+// 指定されたファイルの内容を返す
+char *read_file(char *path){
+  FILE *fp=fopen(path,"r");
+  if(!fp)
+    error("cannot open %s: %s",path,strerror(errno));
+
+  if(fseek(fp,0,SEEK_END)==-1)
+    error("%s: fseek: %s",path,strerror(errno));
+  long file_size=ftell(fp);
+  if(file_size<0)
+    error("%s: ftell: %s",path,strerror(errno));
+  if(fseek(fp,0,SEEK_SET)==-1)
+    error("%s: fseek: %s",path,strerror(errno));
+
+  char *buf=calloc(1,(size_t)file_size+2);
+  if(!buf)
+    error("cannot allocate memory for %s",path);
+  size_t read_size=fread(buf,1,(size_t)file_size,fp);
+  if(read_size!=(size_t)file_size)
+    error("%s: fread: %s",path,ferror(fp)?strerror(errno):"unexpected end of file");
+
+  if(file_size==0||buf[file_size-1]!='\n')
+    buf[file_size++]='\n';
+  buf[file_size]='\0';
+  fclose(fp);
+  return buf;
+}
+
 int main(int argc,char **argv){
   if(argc!=2)
     error("%s: Invalid number of arguments", argv[0]);
-  user_input = argv[1];
-  token = tokenize();
+  current_filename=argv[1];
+  user_input=read_file(current_filename);
+  token=tokenize();
   program();
   printf(".intel_syntax noprefix\n");
   printf(".globl main\n");
