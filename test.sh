@@ -38,11 +38,27 @@ if ./9cc tmp_input.c > /dev/null 2> tmp.err; then
 fi
 grep -q 'tmp_input.c:2:' tmp.err
 
-printf 'int main(){\n  /* comment never ends\n}\n' > tmp_input.c
+assert_compile_error() {
+  source="$1"
+  label="$2"
+  printf '%s\\n' "$source" > tmp_input.c
+  if ./9cc tmp_input.c > /dev/null 2> tmp.err; then
+    echo "$label => error expected"
+    exit 1
+  fi
+  echo "$label => OK"
+}
+
+assert_compile_error 'int main(){x=1;return 0;}' "undefined variable assignment"
+assert_compile_error 'int main(){int x;return *x;}' "invalid pointer dereference"
+assert_compile_error 'int main(){return "unterminated;}' "unterminated string literal"
+
+printf 'int main(){\\n  /* comment never ends\\n}\\n' > tmp_input.c
 if ./9cc tmp_input.c > /dev/null 2> tmp.err; then
   echo "unterminated comment => error expected"
   exit 1
 fi
 grep -q 'tmp_input.c:2:.*unterminated block comment' tmp.err
+echo "unterminated block comment => OK"
 
 echo "integration tests OK"

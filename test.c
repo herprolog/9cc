@@ -182,6 +182,7 @@ int main(){
   assert(1,test_54());
   assert(1,test_55());
   assert(1,test_56());
+  assert(4,sizeof("あ"));
   printf("OK");
   return 0;
 }
