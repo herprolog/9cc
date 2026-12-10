@@ -7,7 +7,7 @@ cc -o tmp tmp.s
 echo
 
 # 文字列リテラルを使った外部関数呼び出し
-printf '%s\\n' 'int main(){printf("hello %s","world");return 0;}' > tmp_input.c
+printf '%s\n' 'int main(){printf("hello %s","world");return 0;}' > tmp_input.c
 ./9cc tmp_input.c > tmp.s
 cc -o tmp tmp.s
 output=$(./tmp)
@@ -19,11 +19,11 @@ else
 fi
 
 # ファイル入力と複数行エラー表示
-printf 'int main(){\\n  return 9;\\n}\\n' > tmp_input.c
+printf 'int main(){\n  return 9;\n}\n' > tmp_input.c
 ./9cc tmp_input.c > tmp.s
 cc -o tmp tmp.s
-./tmp
-actual="$?"
+actual=0
+./tmp || actual="$?"
 if [ "$actual" = 9 ]; then
   echo "file input => OK"
 else
@@ -31,14 +31,14 @@ else
   exit 1
 fi
 
-printf 'int main(){\\n  return missing;\\n}\\n' > tmp_input.c
+printf 'int main(){\n  return missing;\n}\n' > tmp_input.c
 if ./9cc tmp_input.c > /dev/null 2> tmp.err; then
   echo "undefined variable => error expected"
   exit 1
 fi
 grep -q 'tmp_input.c:2:' tmp.err
 
-printf 'int main(){\\n  /* comment never ends\\n}\\n' > tmp_input.c
+printf 'int main(){\n  /* comment never ends\n}\n' > tmp_input.c
 if ./9cc tmp_input.c > /dev/null 2> tmp.err; then
   echo "unterminated comment => error expected"
   exit 1
