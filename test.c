@@ -124,7 +124,12 @@ int test_55(){char *t55_p;t55_p="abc";return t55_p[2]==99;}
 
 int test_56(){return ""[0]==0;}
 
+int review_int_assignment(){int x;x=2147483647+1;return x==(x=2147483647+1);}
+int review_char_assignment(){char x;return (x=255)==x;}
+
 int main(){
+  assert(1,review_int_assignment());
+  assert(1,review_char_assignment());
   assert(1,test_0());
   assert(2,test_1());
   assert(3,test_2());

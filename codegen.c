@@ -233,12 +233,15 @@ void gen(Node *node) {
     gen(node->rhs);
     printf("  pop rdi\n");
     printf("  pop rax\n");
-    if(node->lhs->ty->kind==TY_INT)
+    if(node->lhs->ty->kind==TY_INT){
       printf("  mov DWORD PTR [rax],edi\n");
-    else if(node->lhs->ty->kind==TY_CHAR)
+      printf("  movsxd rdi,edi\n");
+    }else if(node->lhs->ty->kind==TY_CHAR){
       printf("  mov BYTE PTR [rax],dil\n");
-    else
+      printf("  movsx rdi,dil\n");
+    }else{
       printf("  mov [rax],rdi\n");
+    }
     printf("  push rdi\n");
     return;
   }
