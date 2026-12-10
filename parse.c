@@ -248,6 +248,8 @@ void program(){
     if(!name)
       error_at(token->str,"expected a function or variable name");
     if(consume("(")){
+      if(find_func(name)||find_gvar(name))
+        error_at(name->str,"duplicate function or global variable");
       Function *fn=calloc(1,sizeof(Function));
       fn->name=name->str;
       fn->len=name->len;
@@ -285,8 +287,8 @@ void program(){
       }
       for(int i=count-1;i>=0;i--)
         ty=array_of(ty,sizes[i]);
-      if(find_gvar(name))
-        error_at(name->str,"duplicate global variable");
+      if(find_gvar(name)||find_func(name))
+        error_at(name->str,"duplicate global variable or function");
       GlobalVar *var=calloc(1,sizeof(GlobalVar));
       var->name=name->str;
       var->len=name->len;

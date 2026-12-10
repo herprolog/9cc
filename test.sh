@@ -52,6 +52,8 @@ assert_compile_error() {
 assert_compile_error 'int main(){x=1;return 0;}' "undefined variable assignment"
 assert_compile_error 'int main(){int x;return *x;}' "invalid pointer dereference"
 assert_compile_error 'int main(){return "unterminated;}' "unterminated string literal"
+assert_compile_error 'int f(){return 1;}int f(){return 2;}' "duplicate function"
+assert_compile_error 'int f;int f(){return 1;}' "global/function name collision"
 
 printf 'int main(){\n  /* comment never ends\n}\n' > tmp_input.c
 if ./9cc tmp_input.c > /dev/null 2> tmp.err; then
