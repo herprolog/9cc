@@ -87,7 +87,7 @@ Token *new_token(TokenKind kind,Token *cur,char *str){
 }
 
 bool startswith(char *p,char *q){
-  return memcmp(p,q,strlen(q))==0;
+  return strncmp(p,q,strlen(q))==0;
 }
 
 int is_alnum(char c) {
@@ -113,7 +113,7 @@ Token *tokenize(){
   Token *cur=&head;
   char *p = user_input;
   while(*p){
-    if(isspace(*p)){
+    if(isspace((unsigned char)*p)){
       p++;
       continue;
     }
@@ -148,7 +148,7 @@ Token *tokenize(){
       p++;
       continue;
     }
-    if(isdigit(*p)){
+    if(isdigit((unsigned char)*p)){
       cur=new_token(TK_NUM,cur,p);
       char *q=p;
       cur->val=strtol(p,&p,10);
@@ -187,11 +187,11 @@ Token *tokenize(){
       create_cur(TK_SIZEOF,&cur,&p,6);
       continue;
     }
-    if(isalpha(*p)){
+    if(isalpha((unsigned char)*p)){
       char *start=p;
       do{
 	p++;
-      }while(is_alnum(*p));
+      }while(is_alnum((unsigned char)*p));
       cur=new_token(TK_IDENT,cur,start);
       cur->len=p-start;
       continue;
