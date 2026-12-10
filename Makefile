@@ -1,5 +1,5 @@
 CFLAGS=-std=c11 -g -static
-SRCS=$(filter-out test.c,$(wildcard *.c))
+SRCS=codegen.c main.c parse.c
 OBJS=$(SRCS:.c=.o)
 
 9cc: $(OBJS)
