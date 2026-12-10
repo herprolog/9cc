@@ -334,6 +334,11 @@ Node *relational() {
   }
 }
 
+// Integer types undergo integer promotion in arithmetic expressions.
+static bool is_integer_type(Type *ty){
+  return ty->kind==TY_INT||ty->kind==TY_CHAR;
+}
+
 // add = mul ("+" mul | "-" mul)*
 Node *add() {
   Node *node = decay(mul());
@@ -341,13 +346,13 @@ Node *add() {
   for (;;) {
     if (consume("+")){
       Node *rhs=decay(mul());
-      if(node->ty->kind==TY_PTR&&rhs->ty->kind==TY_INT){
+      if(node->ty->kind==TY_PTR&&is_integer_type(rhs->ty)){
         node=new_node(ND_ADD,node,rhs);
         node->ty=node->lhs->ty;
-      }else if(node->ty->kind==TY_INT&&rhs->ty->kind==TY_PTR){
+      }else if(is_integer_type(node->ty)&&rhs->ty->kind==TY_PTR){
         node=new_node(ND_ADD,node,rhs);
         node->ty=node->rhs->ty;
-      }else if(node->ty->kind==TY_INT&&rhs->ty->kind==TY_INT){
+      }else if(is_integer_type(node->ty)&&is_integer_type(rhs->ty)){
         node=new_node(ND_ADD,node,rhs);
         node->ty=&int_ty;
       }else{
@@ -355,10 +360,10 @@ Node *add() {
       }
     }else if(consume("-")){
       Node *rhs=decay(mul());
-      if(node->ty->kind==TY_PTR&&rhs->ty->kind==TY_INT){
+      if(node->ty->kind==TY_PTR&&is_integer_type(rhs->ty)){
         node=new_node(ND_SUB,node,rhs);
         node->ty=node->lhs->ty;
-      }else if(node->ty->kind==TY_INT&&rhs->ty->kind==TY_INT){
+      }else if(is_integer_type(node->ty)&&is_integer_type(rhs->ty)){
         node=new_node(ND_SUB,node,rhs);
         node->ty=&int_ty;
       }else{
