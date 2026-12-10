@@ -124,6 +124,12 @@ int test_55(){char *t55_p;t55_p="abc";return t55_p[2]==99;}
 
 int test_56(){return ""[0]==0;}
 
+int test_57(){char t57_x;t57_x=2;return t57_x+3;}
+
+int test_58(){char t58_x;t58_x=2;return 3+t58_x;}
+
+int test_59(){char t59_x;t59_x=7;return t59_x-2;}
+
 int review_int_assignment(){int x;x=2147483647+1;return x==(x=2147483647+1);}
 int review_char_assignment(){char x;return (x=255)==x;}
 
@@ -187,6 +193,9 @@ int main(){
   assert(1,test_54());
   assert(1,test_55());
   assert(1,test_56());
+  assert(5,test_57());
+  assert(5,test_58());
+  assert(5,test_59());
   assert(4,sizeof("あ"));
   printf("OK");
   return 0;
